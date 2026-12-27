@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dhadkan check-in</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,500;112,800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#160407);--ink:light-dark(#1c0509,#fbeef0);--soft:light-dark(#f7e3e6,#34101a);--red:#a8061f;--deep:#6d0013}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Archivo,system-ui,sans-serif;font-stretch:112%;overflow-x:clip}
+.in{max-width:1180px;margin:auto;padding:0 16px}
+h1{font-size:32px;line-height:1.05;font-weight:800;margin:16px 0 4px}h2{font-size:22px;line-height:1.15;font-weight:800;margin:30px 0 8px}p{margin:0 0 10px;max-width:64ch}
+button{font:inherit;font-weight:800;min-height:48px;padding:8px 16px;border:2px solid var(--ink);background:none;color:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid #0a3fc4;outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>.bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-bottom:14px}.pair{display:flex;gap:8px;flex-wrap:wrap}.feel{display:flex;gap:6px}.feel button{width:46px;padding:0}.lab{display:block;font-size:15px;margin-bottom:4px}</style>
+<div class="in">
+<h1>Dhadkan check-in</h1>
+<p>30 seconds before your exam or your work day.</p>
+<div class="bar">
+<div><span class="lab">How do you want to check?</span><div class="pair"><button id="m-face" aria-pressed="true">No touch (webcam)</button><button id="m-finger" aria-pressed="false">Finger (phone)</button></div></div>
+<div><span class="lab">How tense do you feel? 1 calm, 5 very tense</span><div class="feel" id="feel"></div></div>
+</div>
+</div>
+
+<style>
+#stage{background:radial-gradient(circle at 30% 40%,#d3122f,var(--red) 45%,var(--deep) 100%);color:#fff;padding:18px 0}
+#stage .in{display:grid;gap:18px;align-items:center}
+#view{position:relative;aspect-ratio:4/3;width:100%;max-width:620px;margin:auto;overflow:hidden;background:var(--deep)}
+#view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#view svg{position:absolute;inset:0;width:100%;height:100%}
+#view.finger video{display:none}#view.finger #mask{display:none}#heart{display:none}#view.finger #heart{display:block;transform-origin:50% 48%}
+#ring{fill:none;stroke:#fff;stroke-width:6;stroke-dasharray:0 100}#rail{fill:none;stroke:#fff;stroke-opacity:.35;stroke-width:6}
+#msg{font-size:20px;line-height:1.25;font-weight:800;min-height:2.5em;margin:0 0 6px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.nums div{border-top:3px solid #fff;padding-top:8px}
+.nums b{display:block;font-size:clamp(46px,14vw,74px);line-height:.95;font-weight:800;font-variant-numeric:tabular-nums}.nums span{font-size:15px;line-height:1.2;display:block}
+#wave{width:100%;height:64px;display:block;margin:10px 0}
+#stage button{border-color:#fff}#go{background:#fff;color:var(--deep)}
+@media(min-width:900px){#stage .in{grid-template-columns:1.05fr 1fr}#msg{font-size:26px}}
+</style>
+<section id="stage"><div class="in">
+<div id="view"><video id="v" playsinline muted></video>
+<svg viewBox="0 0 400 300" aria-hidden="true"><path id="mask" fill="#6d0013" fill-opacity=".72" fill-rule="evenodd" d="M0 0H400V300H0ZM200 39a70 93 0 1 0 .01 0Z"/><path id="heart" fill="#fff" d="M200 240C120 180 80 140 80 95c0-32 24-55 55-55 28 0 52 16 65 38 13-22 37-38 65-38 31 0 55 23 55 55 0 45-40 85-120 145z"/><ellipse id="rail" cx="200" cy="132" rx="74" ry="97"/><path id="ring" d="M200 35a74 97 0 1 1 -.01 0" pathLength="100"/></svg></div>
+<div>
+<p id="msg" role="status">Sit down, light on your face, face in the oval, shoulders in view. Then press Start.</p>
+<div class="nums"><div><b id="n-p">--</b><span>pulse, beats a minute</span></div><div><b id="n-b">--</b><span>breaths a minute</span></div><div><b id="n-h">--</b><span id="l-h">HRV: finger mode only</span></div></div>
+<canvas id="wave"></canvas>
+<div class="pair"><button id="go">Start 30-second check</button><button id="stop" disabled>Stop</button></div>
+</div>
+</div></section>
+
+<style>#out{padding:4px 0 0}#head{font-size:clamp(28px,6vw,44px);line-height:1.08;font-weight:800;margin:22px 0 10px;max-width:22ch}#why{margin:0;padding-left:1.1em;max-width:64ch}#why li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 8px 9px 0;border-top:2px solid var(--soft)}th{border-top:3px solid var(--ink)}@media(max-width:600px){table{font-size:14px}}</style>
+<div class="in">
+<section id="out" hidden><div id="head"></div><ul id="why"></ul></section>
+<h2>Your log</h2>
+<table><thead><tr><th>Time</th><th>Pulse</th><th>Breaths</th><th>HRV</th><th>Felt</th></tr></thead><tbody id="log"></tbody></table>
+<p id="usual" style="margin-top:10px"></p>
+<div class="pair" style="margin:8px 0 18px"><button id="copy">Copy log</button><button id="wipe">Delete log</button></div>
+<p>Video never leaves this device, and no picture is saved. The log stays in this browser. This is a demo, not a medical device, and it cannot tell why a pulse is high: tea, stairs and excitement do it too.</p>
+<p style="padding-bottom:40px">If you feel chest pain, faint or short of breath, don't use this. Get medical help.</p>
+</div>
+<script>
+{
+// ---- signal maths (kept separate so it can be tested on its own) ----
+const FS=30;
+function resample(T,X){const t0=T[0],N=Math.floor((T[T.length-1]-t0)*FS),y=new Float64Array(N);let j=0;for(let i=0;i<N;i++){const t=t0+i/FS;while(T[j+1]<t)j++;const f=(t-T[j])/(T[j+1]-T[j]||1);y[i]=X[j]+f*(X[j+1]-X[j])}return y}
+function smooth(y,H){const N=y.length,z=new Float64Array(N);let s=0,c=0,a=0,b=0;for(let i=0;i<N;i++){while(b<N&&b<=i+H){s+=y[b++];c++}while(a<i-H){s-=y[a++];c--}z[i]=s/c}return z}
+// POS (Wang et al. 2017): turns red, green, blue skin averages into one pulse wave and cancels brightness changes
+function pos(r,g,b){const N=r.length,L=Math.round(1.6*FS),h=new Float64Array(N);
+  for(let s=0;s+L<=N;s++){let mr=0,mg=0,mb=0;for(let i=s;i<s+L;i++){mr+=r[i];mg+=g[i];mb+=b[i]}mr/=L;mg/=L;mb/=L;
+    let a1=0,a2=0,q1=0,q2=0;const x=[],y=[];for(let i=s;i<s+L;i++){const R=r[i]/mr,G=g[i]/mg,B=b[i]/mb,u=G-B,v=G+B-2*R;x.push(u);y.push(v);a1+=u;a2+=v;q1+=u*u;q2+=v*v}
+    const k=Math.sqrt((q1/L-(a1/L)**2)/((q2/L-(a2/L)**2)||1)),m=(a1+k*a2)/L;for(let i=0;i<L;i++)h[s+i]+=x[i]+k*y[i]-m}return h}
+// power at each rate per minute; w removes the bias towards slow drift
+function spectrum(y,lo,hi,step,w){const N=y.length,P=[];for(let q=lo;q<=hi;q+=step){let re=0,im=0;const a=2*Math.PI*q/60/FS,c=Math.cos(a),s=Math.sin(a);let x=1,z=0;for(let i=0;i<N;i++){const v=y[i]*(.5-.5*Math.cos(2*Math.PI*i/(N-1)));re+=v*x;im-=v*z;const n=x*c-z*s;z=x*s+z*c;x=n}P.push((re*re+im*im)*(w?q:1))}return P}
+// q = how far the best rate stands above the noise floor (the median); about 5 to 10 is noise
+function pulseRate(y){const z=smooth(y,Math.round(FS*.6)),d=y.map((v,i)=>v-z[i]),P=spectrum(d,40,240,1,true),at=q=>P[q-40]||0;let best=0,f=0;
+  for(let q=43;q<185;q++){const v=at(q)+.5*at(2*q);if(v>best){best=v;f=q}}if(!f)return{f:0,q:0};
+  const fl=P.filter((v,i)=>Math.abs(i+40-f)>8&&Math.abs(i+40-2*f)>10).sort((a,b)=>a-b),l=at(f-1),m=at(f),r=at(f+1),o=(l-r)/(2*(l-2*m+r)||1);
+  return{f:f+(Math.abs(o)<1?o:0),q:best/(fl[fl.length>>1]||1e-12)}}
+function breathRate(y){const z=smooth(y,FS*5),d=smooth(y.map((v,i)=>v-z[i]),8),P=spectrum(d,6,45,.5,true);let tot=0,b=0,k=0;P.forEach((v,i)=>{tot+=v;if(v>b){b=v;k=i}});if(!tot)return{f:0,q:0};let near=0;for(let i=-5;i<=5;i++)near+=P[k+i]||0;return{f:6+k*.5,q:near/tot}}
+// beat-to-beat change (RMSSD, ms) from the steepest rise of each beat. Only good enough with a finger on the camera
+function hrv(y,bpm){const T=60/bpm*FS,z=smooth(y,Math.round(T*.6)),d=smooth(smooth(y.map((v,i)=>v-z[i]),2),2),s=d.map((v,i)=>i?v-d[i-1]:0),pk=[];
+  for(let i=1;i<s.length-1;i++)if(s[i]>0&&s[i]>=s[i-1]&&s[i]>s[i+1]){const p=i+(s[i-1]-s[i+1])/(2*(s[i-1]-2*s[i]+s[i+1])),L=pk[pk.length-1];if(L&&p-L.p<T*.6){if(s[i]>L.v)pk[pk.length-1]={p,v:s[i]}}else pk.push({p,v:s[i]})}
+  const ib=[];for(let i=1;i<pk.length;i++)ib.push((pk[i].p-pk[i-1].p)/FS*1000);if(ib.length<14)return null;const md=[...ib].sort((a,b)=>a-b)[ib.length>>1];let q=0,n=0;
+  for(let i=1;i<ib.length;i++)if(Math.abs(ib[i]-md)<md*.3&&Math.abs(ib[i-1]-md)<md*.3){q+=(ib[i]-ib[i-1])**2;n++}return n>=ib.length*.7?Math.sqrt(q/n):null}
+// ---- end of signal maths ----
+const $=i=>document.getElementById(i),SECS=30,W=320,H=240;
+let mode='face',feel=0,stream,timer,run=0,lock,log=[],S=null,trace=[];
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});
+const say=t=>{if($('msg').textContent!==t)$('msg').textContent=t},med=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
+// skin patches as x, y, width, height of the 320x240 picture: forehead, left cheek, right cheek
+const PATCH=[[134,40,52,18],[116,104,26,30],[178,104,26,30]];
+const fresh=()=>({T:[],C:PATCH.map(()=>[[],[],[]]),Y:[],y:0,pg:null,t0:0,bad:0,move:0,hist:[],pulse:null,q:0,breath:null});
+function look(d){const g=(x,y,w,h)=>{let r=0,k=0,b=0,n=0;for(let j=y;j<y+h;j+=2)for(let i=x;i<x+w;i++){const p=(j*W+i)*4;r+=d[p];k+=d[p+1];b+=d[p+2];n++}return[r/n,k/n,b/n]};return mode==='face'?PATCH.map(p=>g(...p)):[g(0,0,W,H)]}
+// vertical shift of the shoulders between two frames, by least squares
+function shoulders(d){const w=80,y0=47,h=12,g=new Float32Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){let s=0;for(let a=0;a<4;a++)for(let b=0;b<4;b++)s+=d[(((y0+j)*4+a)*W+i*4+b)*4+1];g[j*w+i]=s/16}
+  const p=S.pg;S.pg=g;if(!p)return 0;let n=0,q=1;for(let j=1;j<h-1;j++)for(let i=0;i<w;i++){const k=j*w+i,gy=(p[k+w]-p[k-w])/2;n+=(p[k]-g[k])*gy;q+=gy*gy}return n/q}
+function frame(now,meta){
+  if(!stream)return;const v=$('v'),vr=v.videoWidth/v.videoHeight,sw=vr>W/H?v.videoHeight*W/H:v.videoWidth,sh=vr>W/H?v.videoHeight:v.videoWidth*H/W;
+  cx.drawImage(v,(v.videoWidth-sw)/2,(v.videoHeight-sh)/2,sw,sh,0,0,W,H);const d=cx.getImageData(0,0,W,H).data,c=look(d),t=(meta?.captureTime??(meta?meta.mediaTime*1000:performance.now()))/1000;
+  const a=c.reduce((s,x)=>[s[0]+x[0]/c.length,s[1]+x[1]/c.length,s[2]+x[2]/c.length],[0,0,0]),ok=mode==='face'?a[0]>50&&a[0]>a[2]*1.08&&a[0]>a[1]*1.04:a[0]>55&&a[0]>1.35*a[1]&&a[0]>1.35*a[2];
+  if(!ok){S.bad++;if(S.bad>12){const b=S.bad;S=fresh();S.bad=b;trace=[];nums();ring(0);say(mode==='face'?(a[0]<=50?'Too dark. Put a light in front of your face.':'Put your face in the oval.'):'Cover the back camera and the flash with one fingertip.')}}
+  else{S.bad=0;if(!S.t0)S.t0=t;S.T.push(t);c.forEach((x,i)=>x.forEach((u,k)=>S.C[i][k].push(u)));
+    if(mode==='face'){S.y+=shoulders(d);S.Y.push(S.y);const g=S.C[0][1],n=g.length;if(n>2&&Math.abs(g[n-1]/g[n-2]-1)>.03)S.move=t}
+    else{const r=S.C[0][a[0]>250?1:0],n=r.length,m=r.slice(-30).reduce((x,y)=>x+y,0)/Math.min(30,n);trace.push((m-r[n-1])/m);if(trace.length>150)trace.shift();const hi=Math.max(...trace.map(Math.abs),1e-4);$('heart').style.transform='scale('+(.9+.1*Math.max(-.6,trace[trace.length-1]/hi)).toFixed(3)+')';draw(trace)}
+    const el=t-S.t0;ring(Math.min(1,el/SECS));if(el>=SECS)return finish()}
+  next()}
+const next=()=>{const v=$('v');v.requestVideoFrameCallback?v.requestVideoFrameCallback(frame):requestAnimationFrame(frame)};
+const ring=f=>$('ring').style.strokeDasharray=(f*100).toFixed(1)+' 100';
+function nums(){$('n-p').textContent=S?.pulse??'--';$('n-b').textContent=S?.breath??'--';$('n-h').textContent=S?.hrv??'--'}
+function draw(a){const c=$('wave'),r=devicePixelRatio,w=Math.round(c.clientWidth*r),h=Math.round(c.clientHeight*r);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.clearRect(0,0,w,h);if(!a.length)return;const m=Math.max(...a.map(Math.abs),1e-9);x.strokeStyle='#fff';x.lineWidth=3*r;x.lineJoin='round';x.beginPath();a.forEach((v,i)=>x.lineTo(i/(a.length-1||1)*w,h/2-v/m*h*.44));x.stroke()}
+function analyse(sec){ // returns the clearest pulse among forehead, cheeks and all three together
+  let i0=0;const end=S.T[S.T.length-1];while(S.T[i0]<end-sec)i0++;const T=S.T.slice(i0),rs=a=>resample(T,a.slice(i0)),C=S.C.map(c=>c.map(rs));
+  if(mode==='finger')return[0,1].map(k=>{const y=C[0][k].map(v=>-v);return{...pulseRate(y),y}}).sort((a,b)=>b.q-a.q)[0];
+  const all=[0,1,2].map(k=>C[0][k].map((_,i)=>(C[0][k][i]+C[1][k][i]+C[2][k][i])/3));return[all,...C].map(c=>{const y=pos(...c);return{...pulseRate(y),y}}).sort((a,b)=>b.q-a.q)[0]}
+function tick(){
+  if(!S?.t0||S.T.length<60)return;const el=S.T[S.T.length-1]-S.t0;if(el<8)return say(mode==='face'?'Good. Look at the screen and stay still.':'Good. Press softly and stay still.');
+  const e=analyse(12);if(e.q>26){S.hist.push(e.f);if(S.hist.length>5)S.hist.shift();S.pulse=Math.round(med(S.hist))}
+  if(mode==='face'){const z=smooth(e.y,18),d=smooth(e.y.map((v,i)=>v-z[i]),2);draw(Array.from(d.slice(-150)));if(el>18){const b=breathRate(resample(S.T,S.Y));if(b.q>.4)S.breath=Math.round(b.f)}}
+  nums();say(S.T[S.T.length-1]-S.move<1.5?'You moved. Stay still.':Math.max(0,Math.ceil(SECS-el))+' seconds left')}
+function finish(){
+  const e=analyse(SECS),r={t:Date.now(),mode,feel};S.pulse=e.q>22?Math.round(e.f):null;if(mode==='face'){const b=breathRate(resample(S.T,S.Y));S.breath=b.q>.4?Math.round(b.f):null}
+  else if(e.q>250){const h=hrv(e.y,e.f);S.hrv=h&&h<200?Math.round(h):null}
+  $('stage').dataset.q=e.q.toFixed(0);nums();stopCam();
+  if(S.pulse===null){say(mode==='face'?'Not clear enough to trust. Add light in front of your face, or use Finger.':'Not clear enough. Press more softly and try again.');return}
+  const old=log.filter(x=>x.pulse).map(x=>x.pulse),us=old.length>=3?med(old):null;Object.assign(r,{pulse:S.pulse,breath:S.breath??null,hrv:S.hrv??null});log.push(r);keep();show(r,us);say('Done.')}
+function show(r,us){const w=[];let flag=0;
+  if(r.pulse>100){flag=1;w.push('Pulse is above the usual adult resting range of 60 to 100. Sit quietly for 5 minutes and check again.')}else if(r.pulse<50)w.push('Pulse is below the usual resting range. That is common in fit people. Check once more.');
+  if(us!==null&&Math.abs(r.pulse-us)>=10){if(r.pulse>us)flag=1;w.push('Your pulse is '+Math.abs(r.pulse-us)+(r.pulse>us?' above':' below')+' your usual '+us+'.')}
+  if(r.breath>20){flag=1;w.push('Breathing is faster than the usual 12 to 20 a minute. Try breathing in for 4 seconds and out for 6.')}
+  if(r.feel>=4)w.push('You said you feel very tense. Take two minutes: slow breaths, water, a short walk. If it stays for days, talk to someone you trust or a doctor.');
+  if(r.hrv)w.push('Beat variation: '+r.hrv+' ms. Compare it only with your own past numbers, not with other people.');
+  if(!w.length)w.push('Pulse'+(r.breath?' and breathing are':' is')+' inside the usual adult resting range.');
+  $('head').textContent=flag?'Take 5 minutes, then check again':r.feel>=4?'Your numbers look calm, but you don\'t feel calm':'Nothing unusual in these numbers';$('why').replaceChildren(...w.map(t=>{const l=document.createElement('li');l.textContent=t;return l}));$('out').hidden=false}
+function table(){const p=log.filter(x=>x.pulse).map(x=>x.pulse);$('log').replaceChildren(...log.slice(-8).reverse().map(r=>{const t=document.createElement('tr');[new Date(r.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),r.pulse,r.breath??'--',r.hrv??'--',r.feel||'--'].forEach(v=>t.insertCell().textContent=v);return t}));$('usual').textContent=p.length>=3?'Your usual pulse so far: '+med(p)+'.':'After 3 checks, it starts comparing you with your own usual.'}
+const keep=()=>{try{localStorage.setItem('dhadkan-log',JSON.stringify(log.slice(-50)))}catch{}table()};
+function stopCam(){clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;$('v').srcObject=null;lock?.release?.().catch(()=>{});$('go').disabled=false;$('stop').disabled=true}
+async function start(){
+  const id=++run;$('go').disabled=true;$('stop').disabled=false;$('out').hidden=true;S=fresh();trace=[];nums();ring(0);draw([]);
+  try{stream=await navigator.mediaDevices.getUserMedia({video:mode==='face'?{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}}:{facingMode:{ideal:'environment'},width:{ideal:320},height:{ideal:240},frameRate:{ideal:30}}})}
+  catch(e){stopCam();return say(e.name==='NotFoundError'?'No camera found.':'Camera is blocked. Allow it in the address bar, then press Start again. It needs localhost or https.')}
+  if(id!==run)return stopCam();const v=$('v');v.srcObject=stream;await v.play();
+  if(mode==='finger')try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:true}]})}catch{say('Flash did not turn on. Hold your finger towards a bright lamp.')}
+  navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{});next();timer=setInterval(tick,700)}
+$('go').onclick=start;$('stop').onclick=()=>{run++;stopCam();say('Stopped.')};
+const setMode=m=>{if(stream){run++;stopCam()}mode=m;$('view').className=m;$('m-face').setAttribute('aria-pressed',m==='face');$('m-finger').setAttribute('aria-pressed',m==='finger');$('l-h').textContent=m==='face'?'HRV: finger mode only':'beat variation (HRV), ms';S=null;nums();ring(0);say(m==='face'?'Sit down, light on your face, face in the oval, shoulders in view. Then press Start.':'On your phone, press Start, then rest one fingertip softly over the back camera and flash.')};
+$('m-face').onclick=()=>setMode('face');$('m-finger').onclick=()=>setMode('finger');
+for(let i=1;i<6;i++){const b=document.createElement('button');b.textContent=i;b.id='f'+i;b.setAttribute('aria-pressed','false');b.onclick=()=>{feel=i;for(const x of $('feel').children)x.setAttribute('aria-pressed',x===b)};$('feel').append(b)}
+$('wipe').onclick=()=>{log=[];keep();$('out').hidden=true};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(log.map(r=>new Date(r.t).toLocaleTimeString()+' '+r.mode+': pulse '+r.pulse+', breaths '+(r.breath??'-')+', HRV '+(r.hrv??'-')+', felt '+(r.feel||'-')).join('\n'));$('copy').textContent='Copied'}catch{$('copy').textContent='Copy blocked, take a screenshot'}setTimeout(()=>$('copy').textContent='Copy log',2500)};
+try{log=JSON.parse(localStorage.getItem('dhadkan-log'))||[]}catch{}
+table();
+}
+</script>
+</body>
+</html>

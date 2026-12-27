@@ -1,0 +1,958 @@
+/* Dhadkan. The look follows devfest.gdgjammu.com. Change the colours here only. */
+:root {
+  --blue: #4285f4;
+  --red: #ea4335;
+  --yellow: #f9ab00;
+  --green: #34a853;
+  --pale-blue: #c3ecf6;
+  --pale-red: #f8d8d8;
+  --pale-yellow: #ffe7a5;
+  --pale-green: #ccf6c5;
+  --ink: #1e1e1e;
+  --paper: #ffffff;
+  --ground: #f0f0f0;
+  --dots: #cfcfcf;
+  --line: 2px solid var(--ink);
+}
+
+@font-face {
+  font-family: 'Google Sans';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../vendor/fonts/google-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC;
+}
+@font-face {
+  font-family: 'Google Sans';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../vendor/fonts/google-sans-devanagari.woff2') format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--ground) radial-gradient(var(--dots) 1.2px, transparent 1.2px) 0 0 / 20px 20px;
+  color: var(--ink);
+  font: 400 18px/1.5 'Google Sans', 'Nirmala UI', system-ui, sans-serif;
+}
+h1,
+h2,
+p,
+ol {
+  margin: 0;
+  padding: 0;
+}
+.top,
+main,
+footer {
+  padding-inline: clamp(16px, 2vw, 40px);
+}
+
+/* ---- buttons ---- */
+
+button,
+.button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 4px 20px;
+  border: var(--line);
+  border-radius: 100px;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.start {
+  min-width: 170px;
+  background: var(--blue);
+  font-size: 20px;
+  font-weight: 700;
+}
+:focus-visible {
+  outline: 4px solid var(--blue);
+  outline-offset: 3px;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* a few choices drawn as one pill */
+.joined {
+  display: flex;
+  border: var(--line);
+  border-radius: 100px;
+  overflow: hidden;
+}
+.joined button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 0;
+}
+.joined button + button {
+  border-left: var(--line);
+}
+.joined :focus-visible {
+  outline-offset: -5px;
+}
+.quiet {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  text-align: start;
+  text-decoration: underline;
+}
+
+/* ---- top of the page ---- */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 6px;
+  border-bottom: var(--line);
+  background: var(--paper);
+}
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  color: inherit;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.brand svg {
+  width: 58px;
+}
+.brand path {
+  stroke-width: 6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.tag {
+  padding: 3px 12px;
+  border-radius: 100px;
+  background: var(--pale-green);
+  font-size: 14px;
+  font-weight: 700;
+}
+main {
+  padding-top: 18px;
+}
+
+/* ---- which parts each screen shows ---- */
+
+[data-screen='home'] > :is(.scan, .reading),
+[data-screen='home'] .talk,
+[data-screen='check'] > :is(.home, .coach, .steps),
+[data-screen='check'] :is(.next, #place),
+[data-screen='result'] > :is(.home, .scan, .steps),
+[data-screen='result'] :is(#message, #wave, .actions .choices),
+.stage:has(.checking) .actions .choices {
+  display: none;
+}
+
+/* ---- the first screen ---- */
+
+.home {
+  display: grid;
+  gap: 12px;
+  align-content: center;
+  justify-items: start;
+}
+.lead {
+  font-size: clamp(20px, 1.9vw, 32px);
+  font-weight: 500;
+  line-height: 1.35;
+}
+h1 {
+  font-size: clamp(34px, 4.1vw, 72px);
+  font-weight: 700;
+  line-height: 1.22;
+}
+.begin {
+  min-height: clamp(72px, 12svh, 104px);
+  margin: 6px 0;
+  padding: 4px clamp(48px, 5vw, 96px);
+  background: var(--blue);
+  box-shadow: 6px 6px 0 var(--ink);
+  color: var(--paper);
+  font-size: clamp(30px, 2.8vw, 46px);
+  font-weight: 700;
+  animation: heartbeat 1.8s ease-in-out infinite;
+}
+@keyframes heartbeat {
+  0%,
+  28%,
+  100% {
+    transform: none;
+  }
+  10% {
+    transform: scale(1.05);
+  }
+  18% {
+    transform: scale(1.01);
+  }
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 12px clamp(14px, 1.5vw, 26px);
+  list-style: none;
+}
+.steps li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 11px 18px;
+  border: var(--line);
+  border-radius: 14px;
+  background: var(--pale);
+  font-weight: 500;
+}
+.steps b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--colour);
+}
+.four-colours {
+  width: 64px;
+  height: 10px;
+  border: var(--line);
+  border-radius: 100px;
+  background: linear-gradient(
+    90deg,
+    var(--blue) 25%,
+    var(--red) 25% 50%,
+    var(--yellow) 50% 75%,
+    var(--green) 75%
+  );
+}
+
+/* ---- the cards ---- */
+
+.stage,
+.scan {
+  display: grid;
+  gap: clamp(14px, 1.5vw, 26px);
+}
+.scan {
+  align-content: space-between;
+}
+.card {
+  border: var(--line);
+  border-radius: 14px;
+  background: linear-gradient(var(--strip, var(--paper)) 0 0) no-repeat 0 0 / 100% 7px var(--paper);
+  box-shadow: 5px 5px 0 var(--ink);
+  overflow: hidden;
+}
+
+.camera {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--ink);
+}
+.camera > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(-1); /* like a mirror */
+}
+.camera video {
+  object-fit: cover;
+}
+.mask {
+  fill: var(--ink);
+  fill-opacity: 0.66;
+}
+/* During a check the screen turns white, to light the face. */
+.camera.checking .mask {
+  fill: var(--paper);
+  fill-opacity: 0.86;
+}
+.rail,
+#ring path {
+  fill: none;
+  stroke-width: 5;
+}
+.rail {
+  stroke: var(--paper);
+  stroke-opacity: 0.45;
+}
+.camera.checking .rail {
+  stroke: var(--ink);
+  stroke-opacity: 0.2;
+}
+#heart {
+  display: none;
+  fill: var(--red);
+  transform-origin: 160px 118px;
+}
+.camera[data-mode='finger'] {
+  background: var(--pale-red);
+}
+.camera[data-mode='finger'] :is(video, .mask) {
+  display: none;
+}
+.camera[data-mode='finger'] #heart {
+  display: block;
+}
+.camera[data-mode='finger'] .rail {
+  stroke: var(--ink);
+}
+
+/* The four Google colours, in order, for the ring, the track and the peaks. */
+.blue {
+  --colour: var(--blue);
+  --pale: var(--pale-blue);
+}
+.red {
+  --colour: var(--red);
+  --pale: var(--pale-red);
+}
+.yellow {
+  --colour: var(--yellow);
+  --pale: var(--pale-yellow);
+}
+.green {
+  --colour: var(--green);
+  --pale: var(--pale-green);
+}
+.brand path,
+.climbed path,
+#ring path {
+  stroke: var(--colour);
+}
+.brand path {
+  fill: var(--colour);
+}
+.hill path {
+  fill: var(--pale);
+}
+
+/* ---- the yatra track ---- */
+
+.track {
+  position: relative;
+  height: 104px;
+}
+.track svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.path,
+.climbed path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.path {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 7 6;
+}
+.climbed {
+  clip-path: inset(0 calc(100% - var(--climbed, 0) * 100%) 0 0);
+}
+.climbed path {
+  stroke-width: 7;
+}
+.stops {
+  list-style: none;
+}
+.stops li {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+.stops li::before {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  transform: translate(-50%, -50%);
+}
+.stops li.reached::before {
+  background: var(--ink);
+}
+.stops span {
+  position: absolute;
+  top: 11px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.stops .above span {
+  top: auto;
+  bottom: 9px;
+}
+.stops .first span {
+  left: -9px;
+  transform: none;
+}
+.stops .last span {
+  right: -9px;
+  transform: none;
+}
+
+/* ---- the reading ---- */
+
+.reading {
+  --strip: var(--blue);
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: space-between;
+  padding: clamp(18px, 1.7vw, 32px);
+}
+#message {
+  min-height: 2.8em;
+  font-size: clamp(20px, 3.8cqw, 34px);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6cqw;
+  align-items: flex-end;
+}
+.numbers b {
+  display: block;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+#pulse {
+  min-width: 1.75em;
+  font-size: min(35cqw, 31svh);
+}
+#breaths {
+  font-size: min(14cqw, 13svh);
+}
+/* a number that is not known yet */
+.numbers .waiting {
+  color: var(--dots);
+}
+.numbers span {
+  display: block;
+  margin-top: 6px;
+  font-weight: 500;
+}
+#wave {
+  width: 100%;
+  height: 48px;
+  color: var(--red);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+/* ---- after the check: how tired, and who to tell ---- */
+
+.next {
+  display: grid;
+  gap: 12px;
+}
+.question,
+.scale,
+.send {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  justify-content: space-between;
+}
+.question small {
+  font-size: 15px;
+}
+.scale {
+  gap: 6px;
+}
+.scale button {
+  width: 46px;
+  padding: 0;
+}
+.send .button {
+  flex: 1 1 240px;
+  min-height: 54px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.hospital {
+  background: var(--red);
+}
+.family {
+  background: var(--green);
+}
+[data-screen='result'] #pulse {
+  font-size: min(26cqw, 20svh);
+}
+/* When the yatri asks for help, the hospital button calls for attention too. */
+.stage:has(.scene[data-action='get_help']) .hospital {
+  animation: attention 0.7s ease-in-out infinite alternate;
+}
+@keyframes attention {
+  to {
+    box-shadow: 0 0 0 8px var(--pale-red);
+    transform: scale(1.03);
+  }
+}
+
+/* ---- the coach ---- */
+
+.coach {
+  --strip: var(--yellow);
+  display: flex;
+  flex-direction: column;
+}
+.talk {
+  display: grid;
+  gap: 8px;
+  padding: 14px clamp(16px, 1.6vw, 28px) 18px;
+  border-top: var(--line);
+}
+.speech {
+  min-height: 2.7em;
+  font-size: clamp(21px, 2vw, 34px);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.source {
+  min-height: 1.5em;
+  color: inherit;
+  font-size: 15px;
+}
+.ask {
+  display: flex;
+  gap: 8px;
+}
+.ask input {
+  flex: 1;
+  padding: 4px 18px;
+  border: var(--line);
+  border-radius: 100px;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+}
+.mic {
+  width: 56px;
+  padding: 0;
+  background: var(--yellow);
+}
+.mic svg {
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.mic.listening {
+  background: var(--red);
+  animation: attention 0.6s ease-in-out infinite alternate;
+}
+
+/* ---- the yatri: where the hip is, and how far each joint turns ---- */
+
+.scene {
+  --x: 236px;
+  --y: 102px;
+  --torso: 26deg;
+  --head: 8deg;
+  --arm: -32deg;
+  --forearm: -12deg;
+  --thigh: 4deg;
+  --shin: 2deg;
+  flex: 1 1 200px;
+  width: 100%;
+  min-height: 190px;
+  overflow: visible;
+}
+.scene:is([data-action='sit'], [data-action='breathe'], [data-action='drink'], [data-action='get_help']) {
+  --x: 176px;
+  --y: 143.5px;
+  --torso: 0deg;
+  --head: 0deg;
+  --arm: -18deg;
+  --forearm: -49deg;
+  --thigh: -90deg;
+  --shin: 90deg;
+}
+.scene[data-action='breathe'] {
+  --arm: 29deg;
+  --forearm: -111deg;
+}
+.scene[data-action='drink'] {
+  --head: -10deg;
+  --arm: -66deg;
+  --forearm: -108deg;
+}
+.scene[data-action='get_help'] {
+  --arm: -140deg;
+  --forearm: -25deg;
+}
+.scene[data-action='lie_down'] {
+  --x: 94px;
+  --y: 178px;
+  --torso: -90deg;
+  --head: 0deg;
+  --arm: 5deg;
+  --forearm: -40deg;
+  --thigh: -145deg;
+  --shin: 55deg;
+}
+.scene:is([data-action='walk'], [data-action='talk']) {
+  --torso: 3deg;
+  --head: 0deg;
+  --arm: -20deg;
+  --forearm: -80deg;
+}
+
+.yatri {
+  transform: translate(var(--x), var(--y));
+}
+.leg {
+  transform: rotate(var(--thigh));
+}
+.shin {
+  transform: translateY(42px) rotate(var(--shin));
+}
+.torso {
+  transform: rotate(var(--torso));
+}
+.head {
+  transform: translateY(-60px) rotate(var(--head));
+}
+.arm {
+  transform: translateY(-50px) rotate(var(--arm));
+}
+.forearm {
+  transform: translateY(32px) rotate(var(--forearm));
+}
+.yatri,
+.yatri g {
+  transition: transform 0.9s ease-in-out;
+}
+
+.yatri path {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.yatri .far path {
+  stroke: #dcdcdc;
+}
+.yatri .shoe,
+.yatri .far .shoe {
+  stroke: var(--red);
+  stroke-width: 9;
+}
+.yatri .kurta {
+  fill: var(--blue);
+  stroke: none;
+}
+.yatri .arm path {
+  stroke: var(--blue);
+  stroke-width: 13;
+}
+.yatri .neck {
+  stroke: #c98d5b;
+  stroke-width: 10;
+}
+.skin {
+  fill: #c98d5b;
+}
+.yatri .hair {
+  fill: var(--ink);
+  stroke: none;
+}
+.yatri .band {
+  stroke: var(--red);
+  stroke-width: 5;
+}
+.yatri .mouth {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.eye {
+  fill: var(--ink);
+  transform-origin: 11px -14px;
+}
+.leg,
+.kurta,
+.head,
+.arm {
+  filter: drop-shadow(1.3px 0 0 var(--ink)) drop-shadow(-1.3px 0 0 var(--ink))
+    drop-shadow(0 1.3px 0 var(--ink)) drop-shadow(0 -1.3px 0 var(--ink));
+}
+
+.flag {
+  fill: var(--red);
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ground {
+  fill: var(--pale-green);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.bench {
+  fill: var(--dots);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.signpost path {
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+.signpost rect {
+  fill: var(--yellow);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.signpost text {
+  font-size: 17px;
+  font-weight: 700;
+}
+.breath {
+  fill: var(--pale-blue);
+  stroke: var(--blue);
+  stroke-width: 4;
+  opacity: 0;
+  transform-origin: 180px 112px;
+}
+.phone {
+  fill: var(--green);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.signal {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3;
+  transform-origin: 214px 36px;
+}
+.yatri .arm .bottle {
+  fill: var(--pale-blue);
+  stroke: var(--ink);
+  stroke-width: 2;
+  transform: rotate(-45deg);
+  transform-origin: 0 28px;
+}
+.thought rect {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.scene:is([data-action='stand'], [data-action='walk'], [data-action='talk']) .thought {
+  transform: translateX(-96px); /* clear of the head */
+}
+.thought circle {
+  animation: blink 0.5s ease-in-out infinite alternate;
+}
+.thought circle:nth-of-type(2) {
+  animation-delay: 0.2s;
+}
+.thought circle:nth-of-type(3) {
+  animation-delay: 0.4s;
+}
+.scene:not(.thinking) .thought,
+.scene:not([data-action='drink']) .bottle,
+.scene:not([data-action='get_help']) :is(.phone, .signal) {
+  display: none;
+}
+
+/* Each action keeps moving until the next one starts. */
+.kurta {
+  animation: chest 1.6s ease-in-out infinite alternate;
+}
+.scene[data-action='breathe'] .kurta {
+  animation: chest 5s ease-in-out infinite alternate;
+}
+.scene[data-action='breathe'] .breath {
+  opacity: 1;
+  animation: breath 5s ease-in-out infinite alternate; /* 5 counts in, 5 counts out */
+}
+.scene:is([data-action='breathe'], [data-action='lie_down']) .eye {
+  transform: scaleY(0.2);
+}
+.scene[data-action='drink'] .forearm {
+  animation: sip 1s ease-in-out 0.9s infinite alternate;
+}
+.scene:is([data-action='get_help'], [data-action='talk']) .forearm {
+  animation: wave 0.6s ease-in-out 0.9s infinite alternate;
+}
+.scene[data-action='get_help'] .signal {
+  animation: signal 1.2s ease-out infinite;
+}
+.scene[data-action='walk'] :is(.leg, .arm) {
+  animation: stride 0.6s ease-in-out infinite alternate;
+}
+.scene[data-action='walk'] .far {
+  animation-direction: alternate-reverse;
+}
+@keyframes chest {
+  to {
+    transform: scaleX(1.12);
+  }
+}
+@keyframes breath {
+  from {
+    transform: scale(0.75);
+  }
+  to {
+    transform: scale(1.45);
+  }
+}
+@keyframes sip {
+  to {
+    transform: translateY(32px) rotate(calc(var(--forearm) - 14deg));
+  }
+}
+@keyframes wave {
+  to {
+    transform: translateY(32px) rotate(calc(var(--forearm) + 28deg));
+  }
+}
+@keyframes signal {
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+@keyframes stride {
+  from {
+    rotate: 24deg;
+  }
+  to {
+    rotate: -24deg;
+  }
+}
+@keyframes blink {
+  to {
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene *,
+  .begin,
+  .hospital {
+    animation: none !important;
+  }
+}
+
+/* ---- bottom of the page ---- */
+
+footer {
+  display: grid;
+  gap: 4px;
+  margin-top: 28px;
+  padding-block: 0 28px;
+  border-top: var(--line);
+  background: var(--paper);
+  font-size: 16px;
+}
+.emergency {
+  margin: 0 calc(-1 * clamp(16px, 2vw, 40px)) 12px;
+  padding: 10px clamp(16px, 2vw, 40px);
+  border-bottom: var(--line);
+  background: #ffd427;
+  font-weight: 700;
+}
+
+@media (min-width: 900px) {
+  /* Each screen fits the window, so a demo needs no scrolling. */
+  .stage {
+    grid-template-columns: 1fr 1fr;
+  }
+  .steps {
+    grid-column: 1 / -1;
+  }
+  [data-screen='home'] .coach {
+    min-height: clamp(240px, 100svh - 262px, 600px);
+  }
+  [data-screen='check'] {
+    grid-template-columns: min(50%, (100svh - 236px) * 4 / 3) 1fr;
+  }
+  [data-screen='result'] {
+    min-height: calc(100svh - 160px);
+  }
+}
+@media (max-width: 599px) {
+  .tag {
+    display: none;
+  }
+  .joined button {
+    padding-inline: 14px;
+  }
+}
+
+/* where each stop sits on the track, matching the path drawn in index.html */
+.stops li:nth-child(1) {
+  --x: 5%;
+  --y: 86%;
+}
+.stops li:nth-child(2) {
+  --x: 26%;
+  --y: 72%;
+}
+.stops li:nth-child(3) {
+  --x: 50%;
+  --y: 42%;
+}
+.stops li:nth-child(4) {
+  --x: 74%;
+  --y: 16%;
+}
+.stops li:nth-child(5) {
+  --x: 95%;
+  --y: 32%;
+}

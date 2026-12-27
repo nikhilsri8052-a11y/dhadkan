@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The browser itself blocks this page from contacting any other server. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:">
+<title>Dhadkan: a 30-second check for the Vaishno Devi climb</title>
+<meta name="description" content="Reads your pulse and breathing from the camera in 30 seconds, in Dogri or Hindi, and Gemini shows you how to rest. No picture leaves your phone.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='70 30 260 220'%3E%3Cpath fill='%23ea4335' d='M200 240C120 180 80 140 80 95c0-32 24-55 55-55 28 0 52 16 65 38 13-22 37-38 65-38 31 0 55 23 55 55 0 45-40 85-120 145z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="./">
+    <!-- the three peaks of Trikuta, the hill of Vaishno Devi -->
+    <svg viewBox="0 0 66 38" aria-hidden="true">
+      <path class="blue" d="M4 33 17 13 30 33Z"/>
+      <path class="yellow" d="M36 33 49 15 62 33Z"/>
+      <path class="red" d="M17 33 33 5 49 33Z"/>
+      <path class="green" d="M4 33H62"/>
+    </svg>
+    Dhadkan <span lang="hi">धड़कन</span>
+    <span class="tag" lang="en">Build for Jammu</span>
+  </a>
+  <!-- picked by location, and the person can change it -->
+  <div class="joined" role="group" aria-label="Where you are">
+    <button type="button" data-trip="planning" data-text="planning"></button>
+    <button type="button" data-trip="katra" data-text="inKatra"></button>
+    <button type="button" data-trip="climb" data-text="onClimb"></button>
+  </div>
+  <div class="joined" role="group" aria-label="Language">
+    <button type="button" data-language="doi" lang="doi">डोगरी</button>
+    <button type="button" data-language="hi" lang="hi">हिन्दी</button>
+    <button type="button" data-language="en" lang="en">English</button>
+  </div>
+</header>
+
+<main>
+  <!-- Three screens in one page: home, check and result. style.css shows the parts each one needs. -->
+  <div class="stage" id="stage" data-screen="home">
+    <section class="home">
+      <p class="lead" id="lead" data-text="lead"></p>
+      <h1 data-text="headline"></h1>
+      <div class="four-colours"></div>
+      <button type="button" class="begin" id="begin" data-text="start" autofocus></button>
+      <p data-text="hint"></p>
+      <button type="button" class="quiet" data-mode-choice="finger" data-text="useFinger"></button>
+    </section>
+
+    <div class="scan" id="scan">
+      <section class="card camera" id="camera" data-mode="face">
+        <video id="video" playsinline muted></video>
+        <svg viewBox="0 0 320 240" aria-hidden="true">
+          <g id="oval">
+            <path class="mask" fill-rule="evenodd" d="M-1200-1200H1500V1500H-1200ZM160 28a59 78 0 1 0 .01 0Z"/>
+            <ellipse class="rail" cx="160" cy="106" rx="62" ry="81"/>
+            <g id="ring">
+              <path class="blue" pathLength="1" d="M160 25A62 81 0 0 0 98 106"/>
+              <path class="red" pathLength="1" d="M98 106A62 81 0 0 0 160 187"/>
+              <path class="yellow" pathLength="1" d="M160 187A62 81 0 0 0 222 106"/>
+              <path class="green" pathLength="1" d="M222 106A62 81 0 0 0 160 25"/>
+            </g>
+          </g>
+          <path id="heart" d="M160 150C124 123 106 105 106 85c0-14 11-25 25-25 12 0 23 7 29 17 6-10 17-17 29-17 14 0 25 11 25 25 0 20-18 38-54 65z"/>
+        </svg>
+      </section>
+
+      <!-- The way up to Bhawan. It fills as the 30 seconds pass. -->
+      <section class="card track" id="track">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <g class="hill">
+            <path class="blue" d="M0 88 5 86 26 72V100H0Z"/>
+            <path class="red" d="M26 72 50 42V100H26Z"/>
+            <path class="yellow" d="M50 42 74 16V100H50Z"/>
+            <path class="green" d="M74 16 95 32 100 34V100H74Z"/>
+          </g>
+          <path class="path" d="M5 86 26 72 50 42 74 16 95 32"/>
+        </svg>
+        <svg class="climbed" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="blue" d="M5 86 26 72"/>
+          <path class="red" d="M26 72 50 42"/>
+          <path class="yellow" d="M50 42 74 16"/>
+          <path class="green" d="M74 16 95 32"/>
+        </svg>
+        <ol class="stops">
+          <li class="above first"><span data-text="katra"></span></li>
+          <li class="above"><span data-text="banganga"></span></li>
+          <li><span data-text="adhkuwari"></span></li>
+          <li><span data-text="sanjichhat"></span></li>
+          <li class="last"><span data-text="bhawan"></span></li>
+        </ol>
+      </section>
+    </div>
+
+    <section class="card coach">
+      <!-- The yatri acts out each step. data-action picks the pose, and style.css moves the joints. -->
+      <svg class="scene" id="scene" viewBox="0 0 360 210" preserveAspectRatio="xMidYMax meet" data-action="stand" aria-hidden="true">
+        <g class="hill">
+          <path class="green" d="M-440 192-230 96-40 192ZM390 192 560 90 800 192Z"/>
+          <path class="blue" d="M-60 192 60 66 186 192Z"/>
+          <path class="yellow" d="M186 192 302 78 430 192Z"/>
+          <path class="red" d="M66 192 190 26 314 192Z"/>
+        </g>
+        <path class="flag" d="M190 28V6L207 12 190 18"/>
+        <path class="ground" d="M-600 192H960V210H-600Z"/>
+        <g class="signpost">
+          <path d="M318 192V124"/>
+          <rect x="278" y="96" width="80" height="30" rx="6"/>
+          <text id="sign" x="318" y="117" text-anchor="middle" data-text="bhawan"></text>
+        </g>
+        <circle class="breath" cx="180" cy="112" r="64"/>
+        <circle class="signal" cx="214" cy="36" r="16"/>
+        <rect class="bench" x="120" y="151" width="80" height="41" rx="6"/>
+        <g class="yatri">
+          <g class="leg far"><path d="M0 0V42"/><g class="shin"><path d="M0 0V44"/><path class="shoe" d="M0 44H11"/></g></g>
+          <g class="leg near"><path d="M0 0V42"/><g class="shin"><path d="M0 0V44"/><path class="shoe" d="M0 44H11"/></g></g>
+          <g class="torso">
+            <path class="kurta" d="M-13 6Q-15-30-11-48-8-56 0-56 9-56 12-46 16-26 15 6Z"/>
+            <g class="head">
+              <path class="neck" d="M0 6 2-6"/>
+              <circle class="skin" cx="3" cy="-17" r="17"/>
+              <path class="hair" d="M-14-14A17 17 0 0 1 17-27Q4-25-2-19-4-11-9-5-13-9-14-14Z"/>
+              <path class="band" d="M-14-19Q3-27 19-21M-14-19Q-22-16-25-7M-14-19Q-21-21-29-16"/>
+              <circle class="eye" cx="11" cy="-14" r="2"/>
+              <path class="mouth" d="M10-6Q14-3 17-7"/>
+            </g>
+            <g class="arm">
+              <path d="M0 0V32"/>
+              <g class="forearm">
+                <path d="M0 0V26"/>
+                <rect class="phone" x="-8" y="26" width="16" height="26" rx="3"/>
+                <path class="bottle" d="M-6 9H6V29L3 33V39H-3V33L-6 29Z"/>
+                <circle class="skin" cy="29" r="6"/>
+              </g>
+            </g>
+          </g>
+        </g>
+        <g class="thought">
+          <rect x="226" y="22" width="66" height="34" rx="17"/>
+          <circle cx="243" cy="39" r="4"/><circle cx="259" cy="39" r="4"/><circle cx="275" cy="39" r="4"/>
+        </g>
+      </svg>
+      <div class="talk">
+        <p class="speech" id="speech" aria-live="polite"></p>
+        <a class="source" id="source" target="_blank" rel="noopener"></a>
+        <form class="ask" id="ask">
+          <button type="button" class="mic" id="mic">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
+          <input id="question" maxlength="300" autocomplete="off">
+          <button type="submit" data-text="ask"></button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card reading">
+      <p id="message" role="status"></p>
+      <div class="numbers">
+        <p><b id="pulse">--</b> <span data-text="pulse"></span></p>
+        <p id="breathing"><b id="breaths">--</b> <span data-text="breaths"></span></p>
+      </div>
+      <canvas id="wave" aria-hidden="true"></canvas>
+      <div class="next">
+        <div class="question">
+          <p><strong data-text="tired"></strong> <small data-text="guess"></small></p>
+          <div class="scale" role="group" aria-label="1 to 5">
+            <button type="button" data-tired="1">1</button>
+            <button type="button" data-tired="2">2</button>
+            <button type="button" data-tired="3">3</button>
+            <button type="button" data-tired="4">4</button>
+            <button type="button" data-tired="5">5</button>
+          </div>
+        </div>
+        <div class="send">
+          <a class="button hospital" id="hospital" data-text="call108"></a>
+          <a class="button family" id="family" target="_blank" rel="noopener" data-text="family"></a>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="start" id="start" data-text="start"></button>
+        <div class="choices" role="group" aria-label="Camera or finger">
+          <button type="button" data-mode-choice="face" data-text="noTouch"></button>
+          <button type="button" data-mode-choice="finger" data-text="finger"></button>
+        </div>
+        <button type="button" class="quiet" id="place" data-text="findingPlace"></button>
+      </div>
+    </section>
+
+    <ol class="steps">
+      <li class="blue"><b>1</b> <span data-text="stepLook"></span></li>
+      <li class="yellow"><b>2</b> <span data-text="stepRest"></span></li>
+      <li class="green"><b>3</b> <span data-text="stepTell"></span></li>
+    </ol>
+  </div>
+</main>
+
+<footer>
+  <p class="emergency" data-text="emergency"></p>
+  <p><span data-text="privacy"></span> <span data-text="limits"></span></p>
+  <p lang="en">Made at DevFest Jammu 2026</p>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
